@@ -15,6 +15,7 @@ rr_webapi.egg-info/dependency_links.txt
 rr_webapi.egg-info/requires.txt
 rr_webapi.egg-info/top_level.txt
 rr_webapi/endpoints/__init__.py
+rr_webapi/endpoints/agegroups.py
 rr_webapi/endpoints/contests.py
 rr_webapi/endpoints/data.py
 rr_webapi/endpoints/file.py

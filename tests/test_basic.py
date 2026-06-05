@@ -20,11 +20,12 @@ def test_import_main_api():
 def test_import_endpoints():
     """Test that endpoint modules can be imported"""
     try:
-        from rr_webapi.endpoints import data, participants, contests, rawdata
+        from rr_webapi.endpoints import data, participants, contests, rawdata, agegroups
         assert data is not None
         assert participants is not None
         assert contests is not None
         assert rawdata is not None
+        assert agegroups is not None
     except ImportError as e:
         pytest.fail(f"Failed to import endpoints: {e}")
 
@@ -54,6 +55,15 @@ def test_api_instantiation():
         assert hasattr(api, 'event_api')
     except Exception as e:
         pytest.fail(f"Failed to instantiate API: {e}")
+
+def test_event_api_age_groups():
+    """Test that EventAPI exposes age_groups endpoint"""
+    from rr_webapi.eventapi import EventAPI
+    from rr_webapi import API
+
+    api = API("test.server.com")
+    event_api = api.event_api("12345")
+    assert hasattr(event_api, "age_groups")
 
 if __name__ == "__main__":
     pytest.main([__file__]) 

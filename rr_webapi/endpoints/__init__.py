@@ -8,5 +8,6 @@ from .participants import Participants
 from .rawdata import RawData
 from .file import File
 from .history import History
+from .agegroups import AgeGroups
 
-__all__ = ['Contests', 'Data', 'Participants', 'RawData', 'File', 'History'] 
+__all__ = ['Contests', 'Data', 'Participants', 'RawData', 'File', 'History', 'AgeGroups'] 

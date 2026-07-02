@@ -51,6 +51,11 @@ class EventAPI:
         """Returns the AgeGroups endpoint group"""
         from .endpoints.agegroups import AgeGroups
         return AgeGroups(self)
+
+    def results(self):
+        """Returns the Results endpoint group"""
+        from .endpoints.results import Results
+        return Results(self)
     
     def get(self, cmd: str, params: Optional[Dict] = None) -> bytes:
         """Make a GET request for this event"""

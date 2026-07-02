@@ -8,7 +8,9 @@ rr_webapi/__init__.py
 rr_webapi/api.py
 rr_webapi/eventapi.py
 rr_webapi/general.py
+rr_webapi/my_raceresult.py
 rr_webapi/public.py
+rr_webapi/types.py
 rr_webapi.egg-info/PKG-INFO
 rr_webapi.egg-info/SOURCES.txt
 rr_webapi.egg-info/dependency_links.txt
@@ -22,4 +24,6 @@ rr_webapi/endpoints/file.py
 rr_webapi/endpoints/history.py
 rr_webapi/endpoints/participants.py
 rr_webapi/endpoints/rawdata.py
+rr_webapi/endpoints/results.py
 tests/test_basic.py
+tests/test_my_raceresult.py

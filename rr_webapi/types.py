@@ -2,8 +2,17 @@
 Shared types for RaceResult Web API
 """
 
+import secrets
+import string
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
+
+
+SIMPLE_API_KEY_CHARS = string.ascii_uppercase + string.digits
+
+
+def generate_simple_api_key() -> str:
+    return "".join(secrets.choice(SIMPLE_API_KEY_CHARS) for _ in range(32))
 
 
 def bib(value: int) -> Dict[str, int]:
@@ -88,4 +97,29 @@ class ImportResult:
             added=int(data.get("Added", 0)),
             updated=int(data.get("Updated", 0)),
             pids=list(data.get("PIDs", [])),
+        )
+
+
+@dataclass
+class SimpleAPIItem:
+    key: str
+    url: str
+    label: str = ""
+    disabled: bool = False
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "Key": self.key,
+            "URL": self.url,
+            "Label": self.label,
+            "Disabled": self.disabled,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "SimpleAPIItem":
+        return cls(
+            key=str(data.get("Key", "")),
+            url=str(data.get("URL", "")),
+            label=str(data.get("Label", "")),
+            disabled=bool(data.get("Disabled", False)),
         )

@@ -15,8 +15,10 @@ from .types import (
     ParticipantNewResponse,
     EntryFeeItem,
     ImportResult,
+    SimpleAPIItem,
     bib,
     pid,
+    generate_simple_api_key,
 )
 
 __version__ = "1.0.0"
@@ -31,6 +33,8 @@ __all__ = [
     "ParticipantNewResponse",
     "EntryFeeItem",
     "ImportResult",
+    "SimpleAPIItem",
     "bib",
     "pid",
+    "generate_simple_api_key",
 ] 

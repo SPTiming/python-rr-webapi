@@ -10,5 +10,6 @@ from .file import File
 from .history import History
 from .agegroups import AgeGroups
 from .results import Results
+from .simpleapi import SimpleAPI
 
-__all__ = ['Contests', 'Data', 'Participants', 'RawData', 'File', 'History', 'AgeGroups', 'Results'] 
+__all__ = ['Contests', 'Data', 'Participants', 'RawData', 'File', 'History', 'AgeGroups', 'Results', 'SimpleAPI'] 

@@ -56,6 +56,11 @@ class EventAPI:
         """Returns the Results endpoint group"""
         from .endpoints.results import Results
         return Results(self)
+
+    def simple_api(self):
+        """Returns the SimpleAPI endpoint group"""
+        from .endpoints.simpleapi import SimpleAPI
+        return SimpleAPI(self)
     
     def get(self, cmd: str, params: Optional[Dict] = None) -> bytes:
         """Make a GET request for this event"""

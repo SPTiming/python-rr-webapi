@@ -61,7 +61,17 @@ class EventAPI:
         """Returns the SimpleAPI endpoint group"""
         from .endpoints.simpleapi import SimpleAPI
         return SimpleAPI(self)
-    
+
+    def webhooks(self):
+        """Returns the WebHooks endpoint group"""
+        from .endpoints.webhooks import WebHooks
+        return WebHooks(self)
+
+    def rankings(self):
+        """Returns the Rankings endpoint group"""
+        from .endpoints.rankings import Rankings
+        return Rankings(self)
+
     def get(self, cmd: str, params: Optional[Dict] = None) -> bytes:
         """Make a GET request for this event"""
         return self.api.get(self.event_id, cmd, params)

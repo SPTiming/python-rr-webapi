@@ -108,6 +108,16 @@ def test_event_api_endpoints():
     for method_name in ["get", "save", "save_all", "delete", "add", "append_endpoint", "enable_endpoints", "disable_endpoints"]:
         assert hasattr(simple_api, method_name), f"Missing SimpleAPI.{method_name}"
 
+    assert hasattr(event_api, "webhooks")
+    webhooks = event_api.webhooks()
+    for method_name in ["get", "save", "delete", "enable_webhooks", "disable_webhooks"]:
+        assert hasattr(webhooks, method_name), f"Missing WebHooks.{method_name}"
+
+    assert hasattr(event_api, "rankings")
+    rankings = event_api.rankings()
+    for method_name in ["get", "get_one", "delete", "save"]:
+        assert hasattr(rankings, method_name), f"Missing Rankings.{method_name}"
+
 def test_generate_simple_api_key():
     from rr_webapi import generate_simple_api_key
 
@@ -204,6 +214,197 @@ def test_simple_api_enable_endpoints_out_of_range_raises():
 
     try:
         simple_api.enable_endpoints([3])
+        assert False, "expected ValueError"
+    except ValueError as exc:
+        assert "Index out of range: 3 (list length: 1)" in str(exc)
+
+def test_webhooks_save_uses_post():
+    from rr_webapi.endpoints.webhooks import WebHooks
+
+    calls = {"get": 0, "post": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"] += 1
+            return b"[]"
+
+        def post(self, cmd, params, data):
+            calls["post"].append((cmd, params, data))
+            return b"[2,3]"
+
+    webhooks = WebHooks(FakeEventAPI())
+    ids = webhooks.save(
+        [
+            {
+                "ID": 2,
+                "Disabled": False,
+                "Name": "Trackmium part updated",
+                "Type": 1,
+                "URL": "https://example.com/a",
+                "Fields": ["BIB"],
+                "Filter": "[CONTEST]=5",
+                "OrderPos": 1,
+            }
+        ]
+    )
+
+    assert calls["post"][0][0] == "webhooks/save"
+    assert calls["post"][0][2][0]["ID"] == 2
+    assert ids == [2, 3]
+
+def test_rankings_get_uses_get():
+    from rr_webapi.endpoints.rankings import Rankings
+
+    calls = {"get": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"].append((cmd, params))
+            return b'[{"ID":1,"Name":"OverallRank","Group":["CONTEST","","",""],"Sort":["{LastSplit}.OrderPos","","",""],"SortDesc":[true,false,false,false],"UseTies":true,"ContestSort":false,"Filter":"[STATUS]=0","GroupName":""}]'
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    rankings = Rankings(FakeEventAPI())
+    items = rankings.get()
+
+    assert calls["get"][0] == ("ranks/get", None)
+    assert len(items) == 1
+    assert items[0].id == 1
+    assert items[0].name == "OverallRank"
+
+def test_rankings_get_one_uses_get():
+    from rr_webapi.endpoints.rankings import Rankings
+
+    calls = {"get": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"].append((cmd, params))
+            return b'{"ID":2,"Name":"GenderRank","Group":["CONTEST","SEX","",""],"Sort":["{LastSplit}.OrderPos","","",""],"SortDesc":[true,false,false,false],"UseTies":true,"ContestSort":false,"Filter":"[STATUS]=0","GroupName":""}'
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    rankings = Rankings(FakeEventAPI())
+    item = rankings.get_one(2)
+
+    assert calls["get"][0] == ("ranks/get", {"id": 2})
+    assert item.id == 2
+    assert item.name == "GenderRank"
+
+def test_rankings_delete_uses_get():
+    from rr_webapi.endpoints.rankings import Rankings
+
+    calls = {"get": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"].append((cmd, params))
+            return b""
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    rankings = Rankings(FakeEventAPI())
+    rankings.delete(3)
+
+    assert calls["get"][0] == ("ranks/delete", {"id": 3})
+
+def test_rankings_save_uses_post():
+    from rr_webapi.endpoints.rankings import Rankings
+
+    calls = {"post": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            raise AssertionError("get should not be called")
+
+        def post(self, cmd, params, data):
+            calls["post"].append((cmd, params, data))
+            return b"[1,2]"
+
+    rankings = Rankings(FakeEventAPI())
+    ids = rankings.save(
+        [
+            {
+                "ID": 1,
+                "Name": "OverallRank",
+                "Group": ["CONTEST", "", "", ""],
+                "Sort": ["{LastSplit}.OrderPos", "", "", ""],
+                "SortDesc": [True, False, False, False],
+                "UseTies": True,
+                "ContestSort": False,
+                "Filter": "[STATUS]=0",
+                "GroupName": "",
+            }
+        ]
+    )
+
+    assert calls["post"][0][0] == "ranks/save"
+    assert calls["post"][0][2][0]["ID"] == 1
+    assert ids == [1, 2]
+
+def test_webhooks_disable_all_uses_save():
+    from rr_webapi.endpoints.webhooks import WebHooks
+
+    calls = {"get": 0, "post": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"] += 1
+            return b'[{"ID":2,"Disabled":false,"Name":"A","Type":1,"URL":"https://a","Fields":["BIB"],"Filter":"","OrderPos":1},{"ID":3,"Disabled":false,"Name":"B","Type":1,"URL":"https://b","Fields":["BIB"],"Filter":"","OrderPos":2}]'
+
+        def post(self, cmd, params, data):
+            calls["post"].append((cmd, params, data))
+            return b"[2,3]"
+
+    webhooks = WebHooks(FakeEventAPI())
+    result = webhooks.disable_webhooks()
+
+    assert calls["get"] == 1
+    assert calls["post"][0][0] == "webhooks/save"
+    assert calls["post"][0][2][0]["Disabled"] is True
+    assert calls["post"][0][2][1]["Disabled"] is True
+    assert all(item.disabled for item in result)
+
+def test_webhooks_enable_by_index_uses_save():
+    from rr_webapi.endpoints.webhooks import WebHooks
+
+    calls = {"get": 0, "post": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"] += 1
+            return b'[{"ID":2,"Disabled":true,"Name":"A","Type":1,"URL":"https://a","Fields":["BIB"],"Filter":"","OrderPos":1},{"ID":3,"Disabled":true,"Name":"B","Type":1,"URL":"https://b","Fields":["BIB"],"Filter":"","OrderPos":2}]'
+
+        def post(self, cmd, params, data):
+            calls["post"].append((cmd, params, data))
+            return b"[2,3]"
+
+    webhooks = WebHooks(FakeEventAPI())
+    result = webhooks.enable_webhooks([1])
+
+    assert calls["post"][0][0] == "webhooks/save"
+    assert calls["post"][0][2][0]["Disabled"] is True
+    assert calls["post"][0][2][1]["Disabled"] is False
+    assert result[1].disabled is False
+    assert result[0].disabled is True
+
+def test_webhooks_enable_out_of_range_raises():
+    from rr_webapi.endpoints.webhooks import WebHooks
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            return b'[{"ID":2,"Disabled":true,"Name":"A","Type":1,"URL":"https://a","Fields":["BIB"],"Filter":"","OrderPos":1}]'
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    webhooks = WebHooks(FakeEventAPI())
+
+    try:
+        webhooks.enable_webhooks([3])
         assert False, "expected ValueError"
     except ValueError as exc:
         assert "Index out of range: 3 (list length: 1)" in str(exc)

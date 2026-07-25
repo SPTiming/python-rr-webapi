@@ -23,8 +23,10 @@ rr_webapi/endpoints/data.py
 rr_webapi/endpoints/file.py
 rr_webapi/endpoints/history.py
 rr_webapi/endpoints/participants.py
+rr_webapi/endpoints/rankings.py
 rr_webapi/endpoints/rawdata.py
 rr_webapi/endpoints/results.py
 rr_webapi/endpoints/simpleapi.py
+rr_webapi/endpoints/webhooks.py
 tests/test_basic.py
 tests/test_my_raceresult.py

@@ -118,6 +118,11 @@ def test_event_api_endpoints():
     for method_name in ["get", "get_one", "delete", "save"]:
         assert hasattr(rankings, method_name), f"Missing Rankings.{method_name}"
 
+    assert hasattr(event_api, "team_scores")
+    team_scores = event_api.team_scores()
+    for method_name in ["get", "get_one", "delete", "save"]:
+        assert hasattr(team_scores, method_name), f"Missing TeamScores.{method_name}"
+
 def test_generate_simple_api_key():
     from rr_webapi import generate_simple_api_key
 
@@ -344,6 +349,114 @@ def test_rankings_save_uses_post():
     assert calls["post"][0][0] == "ranks/save"
     assert calls["post"][0][2][0]["ID"] == 1
     assert ids == [1, 2]
+
+def test_teamscores_get_uses_get():
+    from rr_webapi.endpoints.teamscores import TeamScores
+
+    calls = {"get": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"].append((cmd, params))
+            return b'[{"ID":1,"Name":"Team Overall","ResultID1":10001,"MinTotal":3,"MaxTotal":5,"Filter":"[CONTEST]=1"}]'
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    team_scores = TeamScores(FakeEventAPI())
+    items = team_scores.get()
+
+    assert calls["get"][0] == ("teamscores/get", None)
+    assert len(items) == 1
+    assert items[0].id == 1
+    assert items[0].name == "Team Overall"
+    assert items[0].result_id1 == 10001
+    assert items[0].min_total == 3
+
+def test_teamscores_get_one_uses_get():
+    from rr_webapi.endpoints.teamscores import TeamScores
+
+    calls = {"get": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"].append((cmd, params))
+            return b'[{"ID":2,"Name":"Team Gender","ResultID1":10002}]'
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    team_scores = TeamScores(FakeEventAPI())
+    item = team_scores.get_one(2)
+
+    assert calls["get"][0] == ("teamscores/get", {"id": 2})
+    assert item.id == 2
+    assert item.name == "Team Gender"
+
+def test_teamscores_get_one_not_found():
+    from rr_webapi.endpoints.teamscores import TeamScores
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            return b"[]"
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    team_scores = TeamScores(FakeEventAPI())
+    try:
+        team_scores.get_one(99)
+        assert False, "expected ValueError"
+    except ValueError as exc:
+        assert "team score not found" in str(exc)
+
+def test_teamscores_delete_uses_get():
+    from rr_webapi.endpoints.teamscores import TeamScores
+
+    calls = {"get": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            calls["get"].append((cmd, params))
+            return b""
+
+        def post(self, cmd, params, data):
+            raise AssertionError("post should not be called")
+
+    team_scores = TeamScores(FakeEventAPI())
+    team_scores.delete(3)
+
+    assert calls["get"][0] == ("teamscores/delete", {"id": 3})
+
+def test_teamscores_save_uses_post():
+    from rr_webapi.endpoints.teamscores import TeamScores
+
+    calls = {"post": []}
+
+    class FakeEventAPI:
+        def get(self, cmd, params=None):
+            raise AssertionError("get should not be called")
+
+        def post(self, cmd, params, data):
+            calls["post"].append((cmd, params, data))
+            return b""
+
+    team_scores = TeamScores(FakeEventAPI())
+    team_scores.save(
+        {
+            "ID": 1,
+            "Name": "Team Overall",
+            "ResultID1": 10001,
+            "MinTotal": 3,
+            "MaxTotal": 5,
+            "Filter": "[CONTEST]=1",
+        }
+    )
+
+    assert calls["post"][0][0] == "teamscores/save"
+    assert calls["post"][0][1] is None
+    assert calls["post"][0][2]["ID"] == 1
+    assert calls["post"][0][2]["Name"] == "Team Overall"
 
 def test_webhooks_disable_all_uses_save():
     from rr_webapi.endpoints.webhooks import WebHooks

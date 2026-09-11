@@ -202,3 +202,148 @@ class Ranking:
             filter=str(data.get("Filter", "")),
             group_name=str(data.get("GroupName", "")),
         )
+
+
+def _as_float(value: Any) -> float:
+    if value is None or value == "":
+        return 0.0
+    return float(value)
+
+
+@dataclass
+class TeamScore:
+    id: int = 0
+    result_id1: int = 0
+    result_id2: int = 0
+    result_id3: int = 0
+    result_id4: int = 0
+    result_mode1: int = 0
+    result_mode2: int = 0
+    result_mode3: int = 0
+    result_mode4: int = 0
+    sort_desc1: bool = False
+    sort_desc2: bool = False
+    sort_desc3: bool = False
+    real_time: bool = False
+    min_total: int = 0
+    max_total: int = 0
+    min_female: int = 0
+    max_female: int = 0
+    max_teams: int = 0
+    filter: str = ""
+    time_format: str = ""
+    lap_times: int = 0
+    lap_times_lemans: bool = False
+    lap_times_zero_start: bool = False
+    name: str = ""
+    lap_mode_location: str = ""
+    team_sort: str = ""
+    assigning1: str = ""
+    grouping1: str = ""
+    assigning2: str = ""
+    grouping2: str = ""
+    assigning3: str = ""
+    grouping3: str = ""
+    assigning4: str = ""
+    grouping4: str = ""
+    use_ties: bool = False
+    lap_times_subtract_t0: bool = False
+    lap_times_count_lemans_as_lap: bool = False
+    lap_times_penalty_time_result: int = 0
+    lap_times_penalty_laps_result: int = 0
+    lap_times_min_lap_time: float = 0.0
+    lap_times_ignore_before: float = 0.0
+    lap_times_ignore_after: float = 0.0
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "ID": self.id,
+            "ResultID1": self.result_id1,
+            "ResultID2": self.result_id2,
+            "ResultID3": self.result_id3,
+            "ResultID4": self.result_id4,
+            "ResultMode1": self.result_mode1,
+            "ResultMode2": self.result_mode2,
+            "ResultMode3": self.result_mode3,
+            "ResultMode4": self.result_mode4,
+            "SortDesc1": self.sort_desc1,
+            "SortDesc2": self.sort_desc2,
+            "SortDesc3": self.sort_desc3,
+            "RealTime": self.real_time,
+            "MinTotal": self.min_total,
+            "MaxTotal": self.max_total,
+            "MinFemale": self.min_female,
+            "MaxFemale": self.max_female,
+            "MaxTeams": self.max_teams,
+            "Filter": self.filter,
+            "TimeFormat": self.time_format,
+            "LapTimes": self.lap_times,
+            "LapTimesLemans": self.lap_times_lemans,
+            "LapTimesZeroStart": self.lap_times_zero_start,
+            "Name": self.name,
+            "LapModeLocation": self.lap_mode_location,
+            "TeamSort": self.team_sort,
+            "Assigning1": self.assigning1,
+            "Grouping1": self.grouping1,
+            "Assigning2": self.assigning2,
+            "Grouping2": self.grouping2,
+            "Assigning3": self.assigning3,
+            "Grouping3": self.grouping3,
+            "Assigning4": self.assigning4,
+            "Grouping4": self.grouping4,
+            "UseTies": self.use_ties,
+            "LapTimesSubtractT0": self.lap_times_subtract_t0,
+            "LapTimesCountLemansAsLap": self.lap_times_count_lemans_as_lap,
+            "LapTimesPenaltyTimeResult": self.lap_times_penalty_time_result,
+            "LapTimesPenaltyLapsResult": self.lap_times_penalty_laps_result,
+            "LapTimesMinLapTime": self.lap_times_min_lap_time,
+            "LapTimesIgnoreBefore": self.lap_times_ignore_before,
+            "LapTimesIgnoreAfter": self.lap_times_ignore_after,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TeamScore":
+        return cls(
+            id=int(data.get("ID", 0)),
+            result_id1=int(data.get("ResultID1", 0)),
+            result_id2=int(data.get("ResultID2", 0)),
+            result_id3=int(data.get("ResultID3", 0)),
+            result_id4=int(data.get("ResultID4", 0)),
+            result_mode1=int(data.get("ResultMode1", 0)),
+            result_mode2=int(data.get("ResultMode2", 0)),
+            result_mode3=int(data.get("ResultMode3", 0)),
+            result_mode4=int(data.get("ResultMode4", 0)),
+            sort_desc1=bool(data.get("SortDesc1", False)),
+            sort_desc2=bool(data.get("SortDesc2", False)),
+            sort_desc3=bool(data.get("SortDesc3", False)),
+            real_time=bool(data.get("RealTime", False)),
+            min_total=int(data.get("MinTotal", 0)),
+            max_total=int(data.get("MaxTotal", 0)),
+            min_female=int(data.get("MinFemale", 0)),
+            max_female=int(data.get("MaxFemale", 0)),
+            max_teams=int(data.get("MaxTeams", 0)),
+            filter=str(data.get("Filter", "")),
+            time_format=str(data.get("TimeFormat", "")),
+            lap_times=int(data.get("LapTimes", 0)),
+            lap_times_lemans=bool(data.get("LapTimesLemans", False)),
+            lap_times_zero_start=bool(data.get("LapTimesZeroStart", False)),
+            name=str(data.get("Name", "")),
+            lap_mode_location=str(data.get("LapModeLocation", "")),
+            team_sort=str(data.get("TeamSort", "")),
+            assigning1=str(data.get("Assigning1", "")),
+            grouping1=str(data.get("Grouping1", "")),
+            assigning2=str(data.get("Assigning2", "")),
+            grouping2=str(data.get("Grouping2", "")),
+            assigning3=str(data.get("Assigning3", "")),
+            grouping3=str(data.get("Grouping3", "")),
+            assigning4=str(data.get("Assigning4", "")),
+            grouping4=str(data.get("Grouping4", "")),
+            use_ties=bool(data.get("UseTies", False)),
+            lap_times_subtract_t0=bool(data.get("LapTimesSubtractT0", False)),
+            lap_times_count_lemans_as_lap=bool(data.get("LapTimesCountLemansAsLap", False)),
+            lap_times_penalty_time_result=int(data.get("LapTimesPenaltyTimeResult", 0)),
+            lap_times_penalty_laps_result=int(data.get("LapTimesPenaltyLapsResult", 0)),
+            lap_times_min_lap_time=_as_float(data.get("LapTimesMinLapTime")),
+            lap_times_ignore_before=_as_float(data.get("LapTimesIgnoreBefore")),
+            lap_times_ignore_after=_as_float(data.get("LapTimesIgnoreAfter")),
+        )

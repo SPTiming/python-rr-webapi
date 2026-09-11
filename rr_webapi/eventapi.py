@@ -72,6 +72,11 @@ class EventAPI:
         from .endpoints.rankings import Rankings
         return Rankings(self)
 
+    def team_scores(self):
+        """Returns the TeamScores endpoint group"""
+        from .endpoints.teamscores import TeamScores
+        return TeamScores(self)
+
     def get(self, cmd: str, params: Optional[Dict] = None) -> bytes:
         """Make a GET request for this event"""
         return self.api.get(self.event_id, cmd, params)

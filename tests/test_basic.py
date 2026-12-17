@@ -118,6 +118,15 @@ def test_event_api_endpoints():
     for method_name in ["get", "get_one", "delete", "save"]:
         assert hasattr(rankings, method_name), f"Missing Rankings.{method_name}"
 
+    assert hasattr(event_api, "settings")
+    settings = event_api.settings()
+    for method_name in ["get", "get_value", "names_by_prefix"]:
+        assert hasattr(settings, method_name), f"Missing Settings.{method_name}"
+
+    assert hasattr(event_api, "raw_data_rules")
+    raw_data_rules = event_api.raw_data_rules()
+    assert hasattr(raw_data_rules, "get"), "Missing RawDataRules.get"
+
     assert hasattr(event_api, "team_scores")
     team_scores = event_api.team_scores()
     for method_name in ["get", "get_one", "delete", "save"]:

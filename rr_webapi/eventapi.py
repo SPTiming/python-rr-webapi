@@ -41,6 +41,16 @@ class EventAPI:
         """Returns the File endpoint group"""
         from .endpoints.file import File
         return File(self)
+
+    def settings(self):
+        """Returns the Settings endpoint group"""
+        from .endpoints.settings import Settings
+        return Settings(self)
+
+    def raw_data_rules(self):
+        """Returns the RawDataRules endpoint group"""
+        from .endpoints.rawdatarules import RawDataRules
+        return RawDataRules(self)
     
     def history(self):
         """Returns the History endpoint group"""

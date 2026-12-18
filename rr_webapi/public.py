@@ -113,7 +113,8 @@ class Public:
         return events
     
     def create_event(self, event_name: str, event_date: datetime, event_country: int = 840,
-                    copy_of: int = 0, template_id: int = 0, mode: int = 0, laps: int = 0):
+                    copy_of: int = 0, template_id: int = 0, mode: int = 0, laps: int = 0,
+                    copy_mode: int = 0):
         """
         Create a new event (online server only) and returns the new event API
         
@@ -125,6 +126,7 @@ class Public:
             template_id: Template ID to use
             mode: Event mode
             laps: Number of laps
+            copy_mode: RaceResult copy mode for the source event
             
         Returns:
             EventAPI instance for the newly created event
@@ -134,6 +136,7 @@ class Public:
             "date": event_date.isoformat(),
             "country": event_country,
             "copyOf": copy_of,
+            "copymode": copy_mode,
             "templateID": template_id,
             "mode": mode,
             "laps": laps

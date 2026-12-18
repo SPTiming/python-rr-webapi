@@ -1,6 +1,8 @@
 """Contract tests for the reads used by live event sync."""
 
 import json
+from datetime import datetime, timezone
+from unittest.mock import Mock
 
 
 class RecordingEventAPI:
@@ -17,6 +19,36 @@ class RecordingEventAPI:
     def post(self, cmd, params, data):
         self.calls.append(("post", cmd, params, data))
         return b"{}"
+
+
+def test_create_blanks_only_uses_createblanks():
+    from rr_webapi.endpoints.participants import Participants
+
+    for skip in (False, True):
+        api = RecordingEventAPI(b"")
+        Participants(api).create_blanks(10, 20, 3, skip)
+        assert api.calls == [
+            ("get", "part/createblanks", {"from": 10, "to": 20, "contest": 3, "skipExcluded": skip})
+        ]
+        assert not any(cmd == "part/clearbankinformation" for _, cmd, _ in api.calls)
+
+
+def test_create_event_copy_mode_preserves_positional_arguments():
+    from rr_webapi.eventapi import EventAPI
+    from rr_webapi.public import Public
+
+    date = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
+    for extra, expected in [((), 0), ((2,), 2)]:
+        api = Mock(spec=["get"])
+        api.get.return_value = b"123"
+        event = Public(api).create_event("Test", date, 756, 8, 7, 4, 3, *extra)
+        api.get.assert_called_once_with("", "public/createevent", {
+            "name": "Test", "date": date.isoformat(), "country": 756, "copyOf": 8,
+            "copymode": expected, "templateID": 7, "mode": 4, "laps": 3,
+        })
+        assert isinstance(event, EventAPI)
+        assert event.get_event_id() == "123"
+        assert event.api is api
 
 
 def test_settings_get_uses_name_or_names():

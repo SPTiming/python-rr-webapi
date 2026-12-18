@@ -124,7 +124,7 @@ class Participants:
             "contest": contest,
             "skipExcluded": skip_excluded,
         }
-        self.event_api.get("part/clearbankinformation", params)
+        self.event_api.get("part/createblanks", params)
 
     def swap_bibs(self, bib1: int, bib2: int) -> None:
         self.event_api.get("part/swapbibs", {"bib1": bib1, "bib2": bib2})
